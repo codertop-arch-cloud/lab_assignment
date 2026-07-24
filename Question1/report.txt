@@ -1,0 +1,3 @@
+Total files processed: 0
+Duplicated files: 0
+Backed up (unique) files: 0
