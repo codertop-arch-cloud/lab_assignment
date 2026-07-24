@@ -1,18 +1,5 @@
-# Question 1 Explanation
+**Commands used:**
+`./duplicate_handler.sh`
 
-**Command Executed:** `./duplicate_handler.sh`
-
-**Observation:**
-The script successfully parsed the files in the `submissions/` directory. It calculated the MD5 hash for each file and compared them. Files with unique hashes were copied to the `backup/` directory, while duplicates were skipped. A report was generated in `report.txt`, and any system errors during the run were appended to `error.log`.
-
-**Justification of Tools Used:**
-1. **Linux Commands:**
-   - `md5sum`: Used to reliably generate a unique hash based on file contents rather than filenames, correctly identifying true duplicate submissions.
-   - `grep -q`: Used to silently search the hash file to see if a file's signature had already been processed.
-   - `mktemp`: Used to create a safe temporary file to store hashes during the script's execution.
-2. **Redirection Operators:**
-   - `2>> "$ERROR_FILE"`: Appends standard error (file descriptor 2) to the error log, fulfilling the requirement to store error messages separately without interrupting the script.
-   - `>` and `>>`: Used to write and append the final statistics to `report.txt`.
-3. **File Handling:**
-   - A `for` loop `for file in "$SUBMISSIONS_DIR"/*` safely iterates over files.
-   - `[ -f "$file" ]` ensures that only regular files (not directories or symlinks) are processed and backed up.
+**What I did and observed:**
+I wrote a bash script that goes through the submissions folder. I used `md5sum` because just checking file names isn't enough to find actual duplicates. I noticed that when the script runs, it checks each hash against a temporary file using `grep`. If it hasn't seen the hash before, it uses `cp` to copy it to the backup folder. All the errors are sent to `error.log` using `2>>` so they don't mess up the screen output. At the end, it prints the stats and redirects them to `report.txt` using `>` and `>>`.

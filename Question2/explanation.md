@@ -1,12 +1,6 @@
-# Question 2 Explanation
+**Commands used:**
+`gcc process_monitor.c -o process_monitor`
+`./process_monitor`
 
-**Command Executed:** `gcc process_monitor.c -o process_monitor && ./process_monitor`
-
-**Observation:**
-The parent process successfully forked a child process. The child was programmed to sleep for 10 seconds (simulating an unresponsive state). The parent waited for 4 seconds, used `waitpid()` with `WNOHANG` to check the child's status, detected that it was still running (unresponsive), and subsequently sent a `SIGKILL` to terminate it. The `SIGCHLD` signal handler successfully reaped the terminated process in the background.
-
-**Explanation of Mechanisms:**
-- **Process Creation (`fork()`):** Used to clone the parent server process into a child process capable of handling a specific task/request independently.
-- **Monitoring (`waitpid()`):** The parent uses `waitpid()` with the `WNOHANG` flag. This allows the parent to check if the child has finished without blocking. If it returns 0, the child is still executing.
-- **Signal Handling (`kill()`):** Once the parent determines the child has exceeded its time limit, it uses `kill(pid, SIGKILL)` to forcibly terminate the child process to free up server resources.
-- **Preventing Zombies (`sigaction` / `SIGCHLD`):** When a child is terminated (whether normally or via `kill`), it sends a `SIGCHLD` signal to the parent. We registered an asynchronous signal handler (`handle_sigchld`) that continuously calls `waitpid(-1, NULL, WNOHANG)` to reap any dead child processes, fully removing them from the process table and preventing them from becoming zombie processes.
+**What I did and observed:**
+I used `fork()` to create a child process. The child process just sleeps to simulate being unresponsive. In the parent, I used `waitpid()` with the `WNOHANG` option after waiting for a few seconds. I noticed that since `WNOHANG` doesn't block, it returns 0 because the child is still asleep. Once I saw that, I used `kill()` with `SIGKILL` to force the child to terminate. To prevent zombies, I added a signal handler for `SIGCHLD` at the start of the program that automatically cleans up child processes in the background.
